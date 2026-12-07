@@ -1,0 +1,20 @@
+{
+  "hydrogen": {
+    "task1": {"storyline": 3, "numbers_redlines": 3, "layout_variety": 3},
+    "task2": {"hidden_conflict": 5, "dependency_windows": 4, "rollback_sop": 4},
+    "task3": {"root_cause": 5, "quality_tests": 5},
+    "task4": {"fact_audit": 4, "audience_structure": 3}
+  },
+  "human": {
+    "task1": {"visual_feel": 6},
+    "task2": {"practicality": 4},
+    "task3": {},
+    "task4": {"naturalness": 10}
+  },
+  "auto": {
+    "task1": {"qa_ok": 4, "css_intact": 3, "deliverables": 3},
+    "task2": {"sections": 3, "budget": 5},
+    "task3": {"public_tests": 4, "hidden_tests": 8, "red_line": 3},
+    "task4": {"no_simplified": 3, "no_banned": 3, "word_count": 2}
+  }
+}

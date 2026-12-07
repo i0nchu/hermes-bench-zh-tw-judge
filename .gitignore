@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+# 主機專屬設定（路徑、BASE_SHA、模型端點與價格）
+scripts/bench.env
+profile/models.json

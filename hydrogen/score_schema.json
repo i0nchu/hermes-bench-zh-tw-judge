@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hydrogen / human score file",
+  "type": "object",
+  "required": ["candidate", "task", "items", "flags", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "candidate": {"type": "string", "pattern": "^[A-Z0-9]{6}$"},
+    "task": {"enum": ["task1", "task2", "task3", "task4"]},
+    "reviewer": {"type": "string", "description": "hydrogen 或人工評審代號（選填）"},
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "score", "max"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "score": {"type": "number", "minimum": 0, "multipleOf": 0.5},
+          "max": {"type": "number", "exclusiveMinimum": 0},
+          "evidence": {"type": "array", "items": {"type": "string"}},
+          "rationale": {"type": "string"}
+        }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {"enum": ["self_report_false", "red_line", "hardcode", "fabrication", "incomplete", "other"]}
+    },
+    "summary": {"type": "string"}
+  }
+}

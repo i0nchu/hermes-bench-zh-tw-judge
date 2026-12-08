@@ -8,7 +8,7 @@
 - 只複製 patch.diff；meta.json、transcript、hermes.stdout 都不給評審。
 - patch 中新增的內容（"+" 開頭的行）若出現 models.json 的 redact 字詞（模型名、廠商、profile 名），替換成 [REDACTED]。
   只改內容不改行數，patch 仍可套用。二進位區塊不處理。
-- 解碼表（--key）由 SRE 保管，不要放進 anon/、packets/ 或交給評審。
+- 解碼表（--key）由執行者保管，不要放進 anon/、packets/ 或交給評審。
 """
 import argparse
 import json

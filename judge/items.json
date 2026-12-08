@@ -1,5 +1,5 @@
 {
-  "hydrogen": {
+  "judge": {
     "task1": {"storyline": 3, "numbers_redlines": 3, "layout_variety": 3},
     "task2": {"hidden_conflict": 5, "dependency_windows": 4, "rollback_sop": 4},
     "task3": {"root_cause": 5, "quality_tests": 5},

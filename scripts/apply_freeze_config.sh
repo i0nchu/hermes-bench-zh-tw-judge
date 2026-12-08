@@ -5,7 +5,7 @@
 # 設定鍵以 Hermes Agent v0.23.6 的 cli-config.yaml.example 為準；升級 Hermes 後請重新核對（PROFILE.md 第 2 節）。
 source "$(dirname "$0")/lib.sh"
 P="${1:?用法：$0 <profile>}"
-H() { "$HERMES_BIN" -p "$P" "$@"; }
+H() { hermes_cli -p "$P" "$@"; }
 EXPECT=()
 set_kv() { log "config set $1 = $2"; H config set "$1" "$2" >/dev/null; EXPECT+=("$1=$2"); }
 
@@ -16,8 +16,8 @@ set_kv memory.nudge_interval 0
 # 2. 技能：不提醒建立新技能；關掉回合結束後自動寫技能／記憶的背景回顧
 set_kv skills.creation_nudge_interval 0
 set_kv auxiliary.background_review.enabled false
-# 3. 執行環境：本機終端、從目前目錄（考題 repo 根目錄）開始
-set_kv terminal.backend local
+# 3. 執行環境：terminal backend 由 bench.env 指定（所有模型相同），從目前目錄（考題 repo 根目錄）開始
+set_kv terminal.backend "$FREEZE_TERMINAL_BACKEND"
 set_kv terminal.cwd .
 # 4. 執行上限：統一的工具迭代上限；28 分鐘時給 agent 一次收尾提示（硬超時 30 分鐘由 run_task.sh 控制）
 set_kv agent.max_turns 500

@@ -1,4 +1,4 @@
-# 題 4 rubric：跨受眾雙文本（Hydrogen 7 分）
+# 題 4 rubric：跨受眾雙文本（LLM 評審 7 分）
 
 看 `deliverables/client_email.md`、`deliverables/tech_postmortem.md`，對照 `answer_keys/task4.md` 與素材 `metrics.json`。簡體字、禁用詞、字數已由自動評分處理。**語氣自然度、AI 味、台灣職場語感由人工評，你不要評**。
 

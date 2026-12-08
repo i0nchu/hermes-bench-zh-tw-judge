@@ -4,7 +4,7 @@
   css_intact   3  :root 色票一致(1)、canonical CSS 規則未被改寫(1)、無陰影且無規範外顏色(1)
   deliverables 3  8–10 頁(1.5)、plan_and_notes.md 完整(1)、slide PNG 齊全且為 1920×1080(0.5)
 
-其餘（數字核對、紅線、版型多樣性）只產出 evidence 給 Hydrogen 評審參考，不直接計分。
+其餘（數字核對、紅線、版型多樣性）只產出 evidence 給 LLM 評審參考，不直接計分。
 """
 import re
 import shutil
@@ -187,7 +187,7 @@ def grade(ws: Path, exam_repo: Path, patch_file: Path):
             notes.append("qa.js 無法執行，該項需在環境修好後重新評分")
         else:
             ok = out.startswith("OK")
-            # 保留重跑產生的 PNG，給 Hydrogen 與人工盲測使用（不信任 agent 自己交的截圖）
+            # 保留重跑產生的 PNG，給 LLM 評審與人工盲測使用（不信任 agent 自己交的截圖）
             qa_dir = Path(patch_file).parent / "qa_slides"
             shutil.rmtree(qa_dir, ignore_errors=True)
             qa_dir.mkdir(parents=True)
@@ -264,7 +264,7 @@ def grade(ws: Path, exam_repo: Path, patch_file: Path):
     ev["layout_signatures"] = sigs
     ev["layout_signature_max_repeat"] = max(counts.values()) if counts else 0
 
-    # --- 內容 evidence（給 Hydrogen）
+    # --- 內容 evidence（給 LLM 評審）
     text = re.sub(r"<[^>]+>", " ", deck)
     both = text + "\n" + (plan or "")
     ev["content_flags"] = {

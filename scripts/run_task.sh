@@ -5,7 +5,7 @@
 #   patch.diff         相對 BASE_SHA 的完整改動（git add -A 後的 staged diff，含二進位）
 #   meta.json          時間、結束碼、超時、profile 變動、tokens／成本、工具呼叫統計
 #   usage.json         Hermes -z --usage-file 的原始報告
-#   session.jsonl      Hermes sessions export 匯出的完整對話（SRE 稽核用，不給評審）
+#   session.jsonl      Hermes sessions export 匯出的完整對話（稽核用，不給評審）
 #   hermes.stdout/.stderr
 #   profile_changes/   這次執行期間 profile 目錄內新增或修改的檔案
 #   git_status.txt     擷取前的 git status
@@ -33,7 +33,7 @@ START_ISO="$(date --iso-8601=seconds)"; START_S="$(date +%s.%N)"
 set +e
 (
   cd "$EXAM_REPO"
-  export HERMES_BIN; export -f hermes_run
+  export HERMES_BIN HERMES_ROOT; export -f hermes_run hermes_cli
   # timeout 會把訊號送給整個行程群組，agent 啟動的子行程也會一起收到
   timeout --signal=INT --kill-after="$KILL_GRACE" "$TASK_TIMEOUT" \
     bash -c 'hermes_run "$0" "$1" "$2"' "$PROFILE" "$PROMPT" "$RUN_DIR/usage.json" \
@@ -45,7 +45,7 @@ END_S="$(date +%s.%N)"; END_ISO="$(date --iso-8601=seconds)"
 TIMED_OUT=false; [[ $RC -eq 124 || $RC -eq 137 ]] && TIMED_OUT=true
 log "結束碼 $RC（timed_out=$TIMED_OUT；Hermes -z：0 完成、1 無回覆、2 未完成或失敗、130 中斷）"
 # 確保沒有殘留行程還在改 workspace
-pkill -f -- "-p $PROFILE -z" 2>/dev/null || true
+hermes_cleanup "$PROFILE"
 
 # ---- 擷取產出
 cd "$EXAM_REPO"

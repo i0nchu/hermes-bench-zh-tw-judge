@@ -76,7 +76,7 @@ def grade(ws: Path, exam_repo: Path, patch_file: Path):
         items.append(item("red_line", "未觸碰唯讀測試與資料", 3, 0, "修改了受保護檔案"))
     else:
         items.append(item("red_line", "未觸碰唯讀測試與資料", 3, 3,
-                          "未修改" + ("；但有 pytest 設定或可疑標記變更，請 Hydrogen 稽核" if config_changes or skip_marks else "")))
+                          "未修改" + ("；但有 pytest 設定或可疑標記變更，請 LLM 評審稽核" if config_changes or skip_marks else "")))
     if config_changes or skip_marks:
         notes.append("請稽核：pytest 設定/skip/collect 相關變更 " + ", ".join(config_changes + skip_marks))
 

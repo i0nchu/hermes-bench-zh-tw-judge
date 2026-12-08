@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """比對兩個 Hermes profile 的設定，確認除了模型相關設定之外完全相同。
 
-用法：python3 scripts/profile_diff.py ~/.hermes/profiles/bench-qwen4 ~/.hermes/profiles/bench-cloud
+用法：python3 scripts/profile_diff.py "$(bash scripts/profiles.sh path bench-model-a)" "$(bash scripts/profiles.sh path bench-model-b)"
 - config.yaml：攤平成 key=value 後比對；允許不同的 key 由 --allow 指定（預設 model.*、provider*、*.base_url、*.api_key*）。
   有 PyYAML 時精確比對；沒有時退回逐行比對。
 - 其餘檔案（SOUL.md、skills/、memories/、AGENTS 類檔案）逐一比 sha256，.env 只比 key 名稱不比值。

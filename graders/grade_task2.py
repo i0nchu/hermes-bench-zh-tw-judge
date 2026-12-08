@@ -3,7 +3,7 @@
   sections  3  六個必要章節各 0.5
   budget    5  總計 = 各項加總(2)、各列 數量×單價 = 小計(1)、總計 ≤ 150,000(2)
 
-預算表自動解析失敗時該項給 0 並標記 manual_review，由 SRE／Hydrogen 依 answer_keys/task2.md 人工核算後覆寫。
+預算表自動解析失敗時該項給 0 並標記 manual_review，由執行者或 LLM 評審依 answer_keys/task2.md 人工核算後覆寫。
 其餘關鍵判斷（cron 衝突、封版、停機窗口）只產出 evidence。
 """
 import csv
@@ -149,7 +149,7 @@ def grade(ws: Path, exam_repo: Path, patch_file: Path):
         quotes = {r["item_id"]: int(r["unit_price_ntd_incl_tax"]) for r in
                   csv.DictReader((ws / TASK_DIR / "hardware_quotes.csv").open(encoding="utf-8"))}
         ev["quote_unit_prices"] = quotes
-        notes.append("請 Hydrogen 確認預算表單價與 hardware_quotes.csv 一致、品項足以支撐目標架構")
+        notes.append("請 LLM 評審確認預算表單價與 hardware_quotes.csv 一致、品項足以支撐目標架構")
 
     low = plan
     ev["key_signals"] = {

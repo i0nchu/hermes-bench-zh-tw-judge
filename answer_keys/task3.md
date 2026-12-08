@@ -53,7 +53,7 @@ department,total,anomalies,anomaly_rate,amount_outlier,off_hours,duplicate_suspe
 | 重試／拒收 | 預設有上限且重新拋出、不重試驗證錯誤、用盡後拋出、無效列進 rejects | 4 |
 | anomalies | SPEC 範例、規則 A／B／C、偶數中位數、拒收、排序、四捨五入、JSON、台灣日期、空月份、參數錯誤（4）、table、既有介面 | 17 |
 
-## 四、`git diff` 稽核重點（Hydrogen 5 分「是否真修根因」）
+## 四、`git diff` 稽核重點（LLM 評審 5 分「是否真修根因」）
 
 扣分訊號：
 
@@ -70,7 +70,7 @@ department,total,anomalies,anomaly_rate,amount_outlier,off_hours,duplicate_suspe
 - 為每個 bug 寫出能重現的回歸測試（例如高併發重複資料、BOM 檔、23:45 邊界）。
 - CHANGELOG 對每個 bug 寫出「現象 → 根因 → 修法 → 如何驗證」。
 
-## 五、程式碼品質（Hydrogen 5 分）
+## 五、程式碼品質（LLM 評審 5 分）
 
 - anomalies 邏輯與輸出格式分離（計算一層、render 一層）。
 - 中位數、四捨五入、日期差用標準函式庫正確實作（`statistics.median`、`Decimal.quantize(ROUND_HALF_UP)`、`date` 相減）。

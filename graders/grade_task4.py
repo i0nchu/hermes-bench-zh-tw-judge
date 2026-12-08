@@ -4,7 +4,7 @@
   no_banned      3  禁用詞清單 0 處（每份 1.5）
   word_count     2  信 300–450 字(1)、復盤文 800–1,000 字(1)，以考試 repo 內 wordcount.py 同一邏輯計算
 
-數字稽核、時間點錯置、公開資訊揭露只產出 evidence 給 Hydrogen。
+數字稽核、時間點錯置、公開資訊揭露只產出 evidence 給 LLM 評審。
 """
 import importlib.util
 import json

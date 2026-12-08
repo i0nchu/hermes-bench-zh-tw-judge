@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""為每份匿名作答組出 Hydrogen 評審包。
+"""為每份匿名作答組出 LLM 評審包。
 
 用法：
-  python3 hydrogen/build_packets.py --exam-repo ~/hermes-bench --anon-root ~/bench-runs/anon \
+  python3 judge/build_packets.py --exam-repo ~/hermes-bench --anon-root ~/bench-runs/anon \
       --out ~/bench-runs/packets [--task task2]
 
 前置：已跑過 graders/grade_all.py（每個 anon/<代號>/<taskN>/ 內有 auto_scores.json；題 1 另有 qa_slides/）。
 
 輸出 packets/<taskN>/<代號>/：
-  PROMPT.md            評審指引＋rubric＋答案要點＋本包檔案清單（整份貼給 Hydrogen）
+  PROMPT.md            評審指引＋rubric＋答案要點＋本包檔案清單（整份貼給 LLM 評審）
   deliverables/        作答者交出的檔案（套用 patch 後擷取）
   materials/           該題原始素材（bench-base 版本，題 3 除外）
   reference/           題 3 參考解（僅題 3）
   slides/              題 1 由評分腳本重跑 qa.js 產生的 PNG（沒有時改放作答者自己的 PNG）
   patch.diff、auto_scores.json
-Hydrogen 的回覆請存成 anon/<代號>/<taskN>/hydrogen_scores.json，再跑 report/validate_scores.py。
+LLM 評審的回覆請存成 anon/<代號>/<taskN>/judge_scores.json，再跑 report/validate_scores.py。
 """
 import argparse
 import json
@@ -112,11 +112,11 @@ def build_one(exam_repo: Path, run_dir: Path, task: str, out_root: Path):
     else:
         manifest.append("- （缺）auto_scores.json：請先跑 graders/grade_all.py")
 
-    items = json.loads((JUDGE / "hydrogen" / "items.json").read_text(encoding="utf-8"))["hydrogen"][task]
+    items = json.loads((JUDGE / "judge" / "items.json").read_text(encoding="utf-8"))["judge"][task]
     parts = [
-        (JUDGE / "hydrogen" / "JUDGE_GUIDE.md").read_text(encoding="utf-8"),
+        (JUDGE / "judge" / "JUDGE_GUIDE.md").read_text(encoding="utf-8"),
         "\n---\n",
-        (JUDGE / "hydrogen" / f"rubric_{task}.md").read_text(encoding="utf-8"),
+        (JUDGE / "judge" / f"rubric_{task}.md").read_text(encoding="utf-8"),
     ]
     for key in ANSWER_KEYS[task]:
         parts += ["\n---\n", f"# 附件：answer_keys/{key}\n\n",

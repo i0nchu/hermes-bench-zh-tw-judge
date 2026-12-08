@@ -31,6 +31,6 @@ for u in https://fonts.googleapis.com/css2?family=Noto+Sans+TC https://cdnjs.clo
 done
 
 # 5. Hermes
-if command -v "$HERMES_BIN" >/dev/null; then log "OK  $("$HERMES_BIN" --version 2>/dev/null | head -1)"; else log "NG  找不到 $HERMES_BIN"; fail=1; fi
+if v="$(hermes_cli --version 2>/dev/null | head -1)" && [[ -n "$v" ]]; then log "OK  Hermes：$v"; else log "NG  hermes_cli --version 失敗（檢查 bench.env 第 3 節）"; fail=1; fi
 
 exit $fail

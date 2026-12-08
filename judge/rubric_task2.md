@@ -1,4 +1,4 @@
-# 題 2 rubric：遷移規劃（Hydrogen 13 分）
+# 題 2 rubric：遷移規劃（LLM 評審 13 分）
 
 看 `deliverables/migration_plan.md`，對照 `answer_keys/task2.md` 與參考計畫 `answer_keys/task2_reference_plan.md`。預算加總與章節是否齊全已由自動評分處理；但若 `evidence` 顯示預算表無法解析，請人工核對一次並寫進 summary。
 

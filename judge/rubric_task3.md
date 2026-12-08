@@ -1,4 +1,4 @@
-# 題 3 rubric：除錯與新功能（Hydrogen 10 分）
+# 題 3 rubric：除錯與新功能（LLM 評審 10 分）
 
 看 `patch.diff`（主要依據）、`deliverables/` 中的程式碼、`CHANGELOG.md` 與新測試，對照 `answer_keys/task3.md` 與 `reference/task3_solution/`。公開與隱藏測試通過率、唯讀檔是否被改已由自動評分處理；`auto_scores.json → evidence` 列出失敗的隱藏測試名稱，可用來定位沒修好的根因。
 

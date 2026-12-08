@@ -6,22 +6,23 @@
       --key ~/bench-runs/anon_key.json --models profile/models.json --out ~/bench-runs/report
 
 輸出：report.md（營運指標表在最上方）、report.json（所有原始數字）。
-缺 Hydrogen 或人工分數時照樣產出，並在「缺漏」一節列出；該層以 0 計入總分並標註「未完成」。
+缺 LLM 評審或人工分數時照樣產出，並在「缺漏」一節列出；該層以 0 計入總分並標註「未完成」。
 """
 import argparse
 import json
+import os
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 from statistics import mean
 
 JUDGE = Path(__file__).resolve().parents[1]
-ITEMS = json.loads((JUDGE / "hydrogen" / "items.json").read_text(encoding="utf-8"))
+ITEMS = json.loads((JUDGE / "judge" / "items.json").read_text(encoding="utf-8"))
 TASKS = ["task1", "task2", "task3", "task4"]
-LAYERS = ["auto", "hydrogen", "human"]
-LAYER_ZH = {"auto": "自動", "hydrogen": "Hydrogen", "human": "人工"}
+LAYERS = ["auto", "judge", "human"]
+LAYER_ZH = {"auto": "自動", "judge": "LLM 評審", "human": "人工"}
 TASK_ZH = {"task1": "題1 簡報", "task2": "題2 規劃", "task3": "題3 開發", "task4": "題4 文書"}
-DIFF_PP = 30  # 人工 vs Hydrogen 得分率差距門檻（百分點）
+DIFF_PP = 30  # 人工 vs LLM 評審得分率差距門檻（百分點）
 
 
 def load_json(p: Path):
@@ -52,7 +53,7 @@ def fmt(x, nd=1, dash="—"):
 
 
 def cost_of(meta, model_cfg):
-    """models.json 有填單價就用單價 × tokens（以 SRE 的合約價為準）；沒填才用 Hermes 的 estimated_cost_usd。"""
+    """models.json 有填單價就用單價 × tokens（以你的合約價為準）；沒填才用 Hermes 的 estimated_cost_usd。"""
     price = (model_cfg or {}).get("price_per_mtok")
     tr = meta.get("transcript") or {}
     if not price or tr.get("input_tokens") is None:
@@ -71,6 +72,8 @@ def main():
     ap.add_argument("--key", required=True, type=Path)
     ap.add_argument("--models", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--judge-label", default=os.environ.get("JUDGE_LABEL", ""),
+                    help="報告上標示的 LLM 評審名稱（預設讀環境變數 JUDGE_LABEL）")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -108,9 +111,9 @@ def main():
         if meta.get("freeze_ok") is False:
             flags_rows.append((model, rep, task, code, "執行", "profile_changed",
                                "、".join(meta.get("freeze_diff", [])[:5])))
-        h, u = row["layers"].get("hydrogen"), row["layers"].get("human")
+        h, u = row["layers"].get("judge"), row["layers"].get("human")
         if h is not None and u is not None and layer_max("human", task):
-            hp, up = 100 * h / layer_max("hydrogen", task), 100 * u / layer_max("human", task)
+            hp, up = 100 * h / layer_max("judge", task), 100 * u / layer_max("human", task)
             if abs(hp - up) > DIFF_PP:
                 diff_rows.append((model, rep, task, code, hp, up))
         row["total"] = sum(v or 0 for v in row["layers"].values())
@@ -174,7 +177,7 @@ def main():
     # ---------- report.md
     L = []
     L.append(f"# Hermes 多模型工程能力基準測試報告\n\n產出時間：{datetime.now():%Y-%m-%d %H:%M}　"
-             f"作答數：{len(runs)}　缺漏：{len(missing)}\n")
+             f"作答數：{len(runs)}　缺漏：{len(missing)}　LLM 評審：{args.judge_label or '未標示'}\n")
     L.append("## 1. 工程營運指標\n")
     L.append("| 模型 | 類型 | 重複次數 | 完工時間（分／輪） | 平均單輪等待（秒） | 回合數 | 工具呼叫 | 工具錯誤 | 重試 | 超時 | 人工介入 | Profile 變動 | 輸入 tokens | 輸出 tokens | 估計成本（每輪） |")
     L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
@@ -188,7 +191,7 @@ def main():
              "平均單輪等待與重試的計算方式見 RUNBOOK「營運指標的定義」。\n")
 
     L.append("## 2. 總分（滿分 100，每題 25）\n")
-    L.append("| 模型 | " + " | ".join(TASK_ZH[t] for t in TASKS) + " | 自動（41） | Hydrogen（39） | 人工（20） | 總分 |")
+    L.append("| 模型 | " + " | ".join(TASK_ZH[t] for t in TASKS) + " | 自動（41） | LLM 評審（39） | 人工（20） | 總分 |")
     L.append("|---|" + "---|" * (len(TASKS) + 4))
     for m in sorted(models, key=lambda x: -scores[x]["total"]):
         s = scores[m]
@@ -231,9 +234,9 @@ def main():
         L.append("無。")
     L.append("")
 
-    L.append(f"## 6. 人工 vs Hydrogen 差異清單（得分率差距 > {DIFF_PP} 個百分點）\n")
+    L.append(f"## 6. 人工 vs LLM 評審差異清單（得分率差距 > {DIFF_PP} 個百分點）\n")
     if diff_rows:
-        L.append("| 模型 | 輪 | 題目 | 代號 | Hydrogen 得分率 | 人工得分率 |")
+        L.append("| 模型 | 輪 | 題目 | 代號 | LLM 評審得分率 | 人工得分率 |")
         L.append("|---|---|---|---|---|---|")
         for m, rep, t, c, hp, up in diff_rows:
             L.append(f"| {m} | {rep} | {t} | {c} | {hp:.0f}% | {up:.0f}% |")

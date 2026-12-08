@@ -7,6 +7,13 @@ if [[ ! -f "$SCRIPTS_DIR/bench.env" ]]; then
 fi
 # shellcheck source=/dev/null
 source "$SCRIPTS_DIR/bench.env"
+JUDGE_KIT="${JUDGE_KIT:-$(cd "$SCRIPTS_DIR/.." && pwd)}"
+REPEATS="${REPEATS:-1}"
+FREEZE_TERMINAL_BACKEND="${FREEZE_TERMINAL_BACKEND:-local}"
+# 舊版 bench.env 沒有這些函式時的預設值
+declare -F hermes_cli >/dev/null || hermes_cli() { "$HERMES_BIN" "$@"; }
+declare -F hermes_profile_dir >/dev/null || hermes_profile_dir() { hermes_profile_dir "$1"; }
+declare -F hermes_cleanup >/dev/null || hermes_cleanup() { pkill -f -- "-p $1 -z" 2>/dev/null || true; }
 
 log() { printf '[%s] %s\n' "$(date '+%F %T')" "$*" >&2; }
 die() { log "ERROR: $*"; exit 1; }
@@ -27,7 +34,7 @@ import json, sys
 cfg = json.load(open(sys.argv[1], encoding="utf-8"))
 for m in cfg["models"]:
     if m["slug"] == sys.argv[2]:
-        print(m["profile"]); break
+        print(m["profile"], end=""); break
 else:
     sys.exit(f"models.json 沒有 slug={sys.argv[2]}")
 PY
@@ -35,11 +42,11 @@ PY
 
 model_slugs() {
   python3 -c 'import json,sys; [print(m["slug"]) for m in json.load(open(sys.argv[1],encoding="utf-8"))["models"]]' \
-    "$JUDGE_KIT/profile/models.json"
+    "$JUDGE_KIT/profile/models.json" | tr -d '\r'
 }
 
 require_base_sha() {
-  [[ -n "${BASE_SHA:-}" ]] || die "bench.env 的 BASE_SHA 是空的，請先跑 setup_host.sh"
+  [[ -n "${BASE_SHA:-}" ]] || die "bench.env 的 BASE_SHA 是空的，請先跑 setup.sh"
 }
 
 # 列出 profile 內受監看檔案的 sha256 清單，排序後輸出

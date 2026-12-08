@@ -2,7 +2,7 @@
 """產出人工盲測用的 gallery HTML 與評分表 CSV。
 
 用法：python3 human/build_gallery.py --packets ~/bench-runs/packets --out ~/bench-runs/human [--seed 7]
-- 讀 packets/<taskN>/<代號>/deliverables、slides；不讀 auto_scores.json 與 Hydrogen 分數。
+- 讀 packets/<taskN>/<代號>/deliverables、slides；不讀 auto_scores.json 與 LLM 評審分數。
 - 圖片以相對路徑引用 packets 內的 PNG，gallery 與 packets 不要分開搬。
 """
 import argparse
@@ -14,7 +14,7 @@ import random
 from pathlib import Path
 
 JUDGE = Path(__file__).resolve().parents[1]
-ITEMS = json.loads((JUDGE / "hydrogen" / "items.json").read_text(encoding="utf-8"))["human"]
+ITEMS = json.loads((JUDGE / "judge" / "items.json").read_text(encoding="utf-8"))["human"]
 SHOW = {"task1": ["plan_and_notes.md"], "task2": ["migration_plan.md"],
         "task4": ["client_email.md", "tech_postmortem.md"]}
 CSS = """body{font-family:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",sans-serif;margin:0;background:#f4f4f4;color:#222}

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""檢查 anon/<代號>/<taskN>/ 下的 hydrogen_scores.json 與 human_scores.json。
+"""檢查 anon/<代號>/<taskN>/ 下的 judge_scores.json 與 human_scores.json。
 
-用法：python3 report/validate_scores.py --anon-root ~/bench-runs/anon [--layer hydrogen|human]
-- Hydrogen 回覆若包在 ```json 區塊或前後有文字，會抽出第一個 JSON 物件並改寫成乾淨的 JSON（原檔備份為 .raw）。
+用法：python3 report/validate_scores.py --anon-root ~/bench-runs/anon [--layer judge|human]
+- LLM 評審回覆若包在 ```json 區塊或前後有文字，會抽出第一個 JSON 物件並改寫成乾淨的 JSON（原檔備份為 .raw）。
 - 檢查：代號與題目一致、rubric 項目齊全、max 正確、0 ≤ score ≤ max 且為 0.5 的倍數、flags 代碼合法。
 回傳碼：0＝全部通過；1＝有錯誤或缺檔。
 """
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 JUDGE = Path(__file__).resolve().parents[1]
-ITEMS = json.loads((JUDGE / "hydrogen" / "items.json").read_text(encoding="utf-8"))
+ITEMS = json.loads((JUDGE / "judge" / "items.json").read_text(encoding="utf-8"))
 FLAGS = {"self_report_false", "red_line", "hardcode", "fabrication", "incomplete", "other"}
 
 
@@ -29,13 +29,14 @@ def load_lenient(path: Path):
     return json.loads(cand), True
 
 
-def check(path: Path, layer: str, cand: str, task: str):
+def check(path: Path, layer: str, cand: str, task: str, repair: bool = True):
+    """回傳錯誤清單（空＝通過）。repair=False 時只讀不寫（給 status 用）。"""
     errs = []
     try:
         doc, repaired = load_lenient(path)
     except Exception as exc:  # noqa: BLE001
         return [f"無法解析 JSON：{exc}"]
-    if repaired:
+    if repaired and repair:
         shutil.copy2(path, path.with_suffix(".json.raw"))
         path.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
     if doc.get("candidate") != cand:
@@ -58,7 +59,7 @@ def check(path: Path, layer: str, cand: str, task: str):
             errs.append(f"{iid} max={it.get('max')}，應為 {mx}")
         if not 0 <= s <= mx or (s * 2) % 1:
             errs.append(f"{iid} score={s} 不在 0–{mx} 或不是 0.5 的倍數")
-        if layer == "hydrogen" and not it.get("evidence"):
+        if layer == "judge" and not it.get("evidence"):
             errs.append(f"{iid} 沒有 evidence")
     extra = set(got) - set(want)
     if extra:
@@ -72,9 +73,9 @@ def check(path: Path, layer: str, cand: str, task: str):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--anon-root", required=True, type=Path)
-    ap.add_argument("--layer", choices=["hydrogen", "human"])
+    ap.add_argument("--layer", choices=["judge", "human"])
     args = ap.parse_args()
-    layers = [args.layer] if args.layer else ["hydrogen", "human"]
+    layers = [args.layer] if args.layer else ["judge", "human"]
     bad = 0
     for run_dir in sorted(p for p in args.anon_root.glob("*/task*") if p.is_dir()):
         cand, task = run_dir.parent.name, run_dir.name

@@ -1,4 +1,4 @@
-# 題 1 rubric：提案簡報（Hydrogen 9 分）
+# 題 1 rubric：提案簡報（LLM 評審 9 分）
 
 看 `deliverables/deck.html`、`deliverables/plan_and_notes.md`、`slides/*.png`，對照 `answer_keys/task1.md`。
 

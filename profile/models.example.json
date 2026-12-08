@@ -1,24 +1,24 @@
 {
-  "_說明": "複製成 models.json 後修改。slug 會出現在 runs/ 路徑與報告中；profile 是 Hermes profile 名稱；kind 為 local 或 cloud；redact 列出匿名化時要從作答內容中遮蔽的字詞（模型名、廠商、伺服器名稱）。price_per_mtok 是每百萬 tokens 的價格（幣別見 currency）；填了就以此計價，留 null 則用 Hermes usage 報告的 estimated_cost_usd。",
+  "_說明": "複製成 models.json 後修改（models.json 不進 git）。可列任意數量的模型。slug 會出現在 runs/ 路徑與報告中；profile 是 Hermes profile 名稱；kind 為 local（自架）或 cloud；redact 列出匿名化時要從作答內容遮蔽的字詞（模型名、廠商、伺服器名稱）；price_per_mtok 是每百萬 tokens 的價格（幣別見 currency），填了就以此計價，留 null 則用 Hermes usage 報告的 estimated_cost_usd。",
   "currency": "USD",
   "models": [
     {
-      "slug": "qwen4-35b-a3b",
-      "profile": "bench-qwen4-35b-a3b",
+      "slug": "model-a",
+      "profile": "bench-model-a",
       "kind": "local",
-      "redact": ["Qwen4", "Qwen 4", "Qwen-4", "qwen4", "35B-A3B", "35B A3B", "Alibaba", "通義"],
+      "redact": ["<模型名稱>", "<模型名稱的其他寫法>", "<廠商名稱>"],
       "price_per_mtok": null
     },
     {
-      "slug": "qwen3.8-next-flash",
-      "profile": "bench-qwen38-next-flash",
+      "slug": "model-b",
+      "profile": "bench-model-b",
       "kind": "local",
-      "redact": ["Qwen3.8", "Qwen 3.8", "qwen3.8", "Next Flash", "next-flash", "Alibaba", "通義"],
+      "redact": ["<模型名稱>", "<廠商名稱>"],
       "price_per_mtok": null
     },
     {
-      "slug": "cloud",
-      "profile": "bench-cloud",
+      "slug": "model-c",
+      "profile": "bench-model-c",
       "kind": "cloud",
       "redact": ["<雲端模型名稱>", "<廠商名稱>"],
       "price_per_mtok": {"input": 0.0, "output": 0.0, "cache_read": 0.0}
